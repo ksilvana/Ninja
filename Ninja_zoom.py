@@ -1,5 +1,5 @@
 
-import pygame, sys, random, time, webbrowser, os, entities
+import pygame, sys, random, time, webbrowser, os, entities, traceback
 from datetime import datetime
 from copy import deepcopy
 # Setup pygame/window ---------------------------------------- #
@@ -14,6 +14,11 @@ WINDOWHEIGHT = 720
 screen = pygame.display.set_mode((WINDOWWIDTH, WINDOWHEIGHT),0,32)
 Display = pygame.Surface((300,200))
 
+os.chdir(getattr(sys, '_MEIPASS', os.path.dirname(os.path.abspath(__file__))))
+
+def _crash_handler(exc_type, exc_value, exc_tb):
+    traceback.print_exception(exc_type, exc_value, exc_tb)
+    input('\nThe game crashed - see the error above. Press Enter to close this window...')
 
     
 def load_img(path):
@@ -57,7 +62,7 @@ cloud_3_img = load_img('data/images/cloud_3.png')
 cloud_index = {'cloud_0':cloud_0_img, 'cloud_1':cloud_1_img, 'cloud_2':cloud_2_img, 'cloud_3':cloud_3_img}
 ready_img = load_img('data/images/icon_ready.png')
 
-expression_index = {'shock':None, 'confusion':None,}#'twitter':None,'twitter_2':None
+expression_index = {'shock':None, 'confusion':None,}
 for expression in expression_index:
     expression_index[expression] = load_img('data/images/expressions/' + expression + '.png')
 # Text ------------------------------------------------------- #
@@ -148,17 +153,6 @@ Font_0 = {'A':[3],'B':[3],'C':[3],'D':[3],'E':[3],'F':[3],'G':[3],'H':[3],'I':[3
           '(':[2],')':[2],'/':[3],'_':[5],'=':[3],'\\':[3],'[':[2],']':[2],'*':[3],'"':[3]}
 Font_0 = GenerateFont('data/fonts/small_font.png',Font_0.copy(),5,8,(218,219,224))
 # Functions -------------------------------------------------- #
-# What: General-purpose helpers used by the rest of the file: small
-# numeric easing/clamping utilities (normalize/cap/maximum/minimum),
-# string-to-list parsing for map files (Text2List), tile-map loading and
-# lookup (load_map, nearby_tiles), NPC/ninja line-of-sight raycasting
-# against the tile grid (line_collide), and background cloud generation
-# (gen_clouds). `collision_types` and `decor_list` classify which tile
-# names in a map file count as solid ground vs. non-solid decoration.
-# How: See each function's own docstring below for its specific
-# behavior; load_map() in particular parses the semicolon/plus/equals-
-# delimited level text files into a dict of tile-position -> tile data
-# plus separate lists for spawned items, decor, and level bounds.
 global collision_types
 collision_types = ['grass','dirt','grass_right','grass_left','grass_top','dirt_left','dirt_right','dirt_middle','dirt_bottom','dirt_bottom_left','dirt_bottom_right','dirt_bottom_middle',
                    'brick','brick_bottom','brick_bottom_middle','brick_center','brick_left','brick_left_bottom','brick_left_middle','brick_middle','brick_right','brick_right_bottom','brick_right_middle','brick_top']
